@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discrepância de Erdős</title>
+<meta name="description" content="O problema da discrepancia de Erdos medido por busca exata: discrepancia 1 aguenta 11 termos, e as completamente multiplicativas de discrepancia 2 param em 246, em exatamente 500 sequencias.">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header>
+  <h1>Discrepância de Erdős</h1>
+  <p>Escreva uma sequência de +1 e −1. Agora some os termos de 1 em 1, de 2 em 2 (x2, x4, x6...), de 3 em 3, e assim por diante. A discrepância é a maior soma, em módulo, que aparece em alguma dessas progressões. Erdős perguntou se dá para mantê-la limitada para sempre. Tao provou em 2015 que não. Aqui dá para sentir onde ela estoura.</p>
+</header>
+
+<main>
+
+<section>
+  <h2>Tente</h2>
+  <div class="painel">
+    <div class="linha" style="margin-bottom:12px">
+      <select id="limite" aria-label="limite da discrepância">
+        <option value="1" selected>limite 1</option>
+        <option value="2">limite 2</option>
+        <option value="3">limite 3</option>
+      </select>
+      <select id="modo" aria-label="tipo de sequência">
+        <option value="livre" selected>qualquer sequência</option>
+        <option value="mult">completamente multiplicativa</option>
+      </select>
+      <button id="mais" type="button" data-sinal>+1</button>
+      <button id="menos" type="button" data-sinal>−1</button>
+      <button id="voltar" type="button">Voltar</button>
+      <button id="limpar" type="button">Limpar</button>
+      <button id="maquina" type="button">A máquina continua</button>
+    </div>
+    <div class="linha" style="margin-bottom:14px">
+      <span class="fraco">Carregar:</span>
+      <button type="button" data-carrega="onze">a de 11 termos</button>
+      <button type="button" data-carrega="nove">a multiplicativa de 9</button>
+      <button type="button" data-carrega="246">uma das 500 de 246</button>
+      <button type="button" data-carrega="chi3">a χ₃</button>
+    </div>
+    <p class="fraco" id="dica"></p>
+    <div id="seq"></div>
+    <p id="estado"></p>
+    <canvas id="mapa" width="800" height="40" aria-label="somas de cada progressão"></canvas>
+    <div class="legenda">
+      <span style="--c:#4ec9a8">soma positiva</span>
+      <span style="--c:#d4536f">soma negativa</span>
+      <span style="--c:#3a3150">zero</span>
+      <span style="--c:#e0b64a">passou do limite</span>
+    </div>
+    <p class="fraco">Cada linha do mapa é uma progressão: a de cima é a de passo 1, a segunda a de passo 2, e assim até 24. Cada quadradinho fica embaixo do termo que acabou de entrar na soma. A máquina olha 16 termos à frente; ela não é a busca exata, e no modo multiplicativo com limite 2 para bem antes de 246.</p>
+  </div>
+</section>
+
+<section>
+  <h2>O que a busca respondeu</h2>
+
+  <h3>Com limite 1, o máximo é 11 termos</h3>
+  <p>Busca exata: só <strong>4 sequências</strong> de comprimento 11 têm discrepância 1, e nenhuma de 12. As quatro são duas e suas negativas, e diferem só no último termo: <code>+−−+−++−−+</code> e o 11 livre. O 11 é primo, então só as progressões de passo 1 e 11 passam por ele, e a soma de passo 1 está em zero no 10.</p>
+  <p>Do 2 em diante há sempre 2 ou 4 sequências de cada comprimento, alternando: nos pares a sequência fica amarrada (2, uma e a negativa), nos ímpares o último termo fica livre (4).</p>
+
+  <h3>Completamente multiplicativa, limite 2: 246, em 500 sequências</h3>
+  <p>Se <code>x(ab) = x(a)·x(b)</code> para todo <code>a, b</code>, basta escolher o sinal de cada primo. E a soma da progressão de passo <code>d</code> vira <code>x(d)</code> vezes a soma do começo da sequência: a discrepância passa a ser só o maior prefixo. Isso deixa a busca percorrer tudo em 52.201 nós.</p>
+  <p>O máximo é <strong>246</strong>, alcançado por <strong>exatamente 500</strong> escolhas de sinais. Dos 53 primos até 246, <strong>33 têm sinal forçado</strong> nas 500, e o motivo do muro é visível: as 500 terminam com soma −2, e <code>247 = 13 × 19</code>, com <code>x13 = −1</code> e <code>x19 = +1</code> forçados. O termo 247 é −1 em todas, e a soma vai a −3.</p>
+
+  <h3>A χ₃ conta algarismos</h3>
+  <p>Tirando os fatores 3, resto 1 dá +1 e resto 2 dá −1. O prefixo dessa sequência é <strong>exatamente o número de algarismos 1 do índice escrito na base 3</strong>, conferido até um milhão. Então ele chega a 1, 2, 3, ... em 1, 4, 13, 40, 121, ... (os números 1, 11, 111, ... na base 3), e a discrepância cresce como o logaritmo na base 3. Com limite 2 ela aguenta só 12 termos, contra 246 da melhor.</p>
+</section>
+
+<section>
+  <h2>Como rodar</h2>
+  <p>Precisa de Node 20 ou mais novo. Sem dependência nenhuma.</p>
+  <pre><code>npm test          # a suíte inteira
+npm run medir     # todas as tabelas
+node ferramentas/medidor.js forcados   # uma tabela só</code></pre>
+  <p>O código está em <a href="https://github.com/condeDeveloper/discrepancia">github.com/condeDeveloper/discrepancia</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <a href="https://condedeveloper.github.io/">condeDeveloper</a> · MIT
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
