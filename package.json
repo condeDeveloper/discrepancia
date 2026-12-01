@@ -1,0 +1,15 @@
+{
+  "name": "discrepancia",
+  "version": "1.0.0",
+  "description": "O problema da discrepancia de Erdos por busca exata: discrepancia 1 aguenta 11 termos, e as completamente multiplicativas de discrepancia 2 param em 246, em exatamente 500 sequencias",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test testes/*.test.js",
+    "medir": "node ferramentas/medidor.js"
+  }
+}
