@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    name: testes (${{ matrix.so }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.so }}
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # O `shell: bash` nao e enfeite: no PowerShell do runner o glob chega ao
+      # node como texto literal.
+      - name: "as regras, o juiz e os numeros do README"
+        shell: bash
+        run: node --test testes/nucleo.test.js testes/juiz.test.js testes/medidas.test.js
+
+  medidas:
+    name: tabelas do README
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: "discrepancia 1 sem restricao"
+        run: node ferramentas/medidor.js geral
+      - name: "completamente multiplicativas"
+        run: node ferramentas/medidor.js multi
+      - name: "os primos de sinal forcado"
+        run: node ferramentas/medidor.js forcados
+      - name: "a chi3 contra a base 3"
+        run: node ferramentas/medidor.js chi3
+      - name: "quanto cada sequencia aguenta"
+        run: node ferramentas/medidor.js aguenta
+      - name: "a busca contra o juiz"
+        run: node ferramentas/medidor.js juiz
